@@ -188,6 +188,15 @@ if $\tau$ is large enough, and $H_{0}$ and $H_{P}$ do not commute, the quantum s
 A combined approach involving simultaneous weight as well as stochastic annealing was employed in this work.
 
 ---
+# HNNs at Criticality
+
+Critical conditions are often attributed to certain systems that fit into the Ising model. Near such a state, a small change in an environmental variable, say, the temperature, leads to a sharp change in a macroscopic property of the system, such as its phase, or magnetic susceptibility. In simple terms, the critical point can be thought of as a transition point between the ordered and disordered states of a system.
+
+It has been hypothesized that even complex systems like the human brain may exhibit signs of this principle.[^5] Recordings of resting human brains show patterns consistent with **quasicriticality**, where activity varies within a region near the critical point.[^6]
+
+We extend this idea to a network. **Criticality** in a network corresponds to a state where a small change in the control parameter makes a drastic change in the order parameter of the network. It was interesting to see the behaviour of the network when it operated near its critical state, in this case to find solutions to graph problems.
+
+---
 # Problem Solving
 
 Through an implementation of a Hopfield Neural Network, the goal is to solve certain **NP-Hard/NP-Complete problems** in combinatorial optimization such as Maximum Cut, Maximum Clique, Minimum Vertex Cover, Maximum Independent Set. The energy functions for each of the problems below are to be minimized.
@@ -211,50 +220,102 @@ $$
 
 ## Results
 
-The following is a subset of results obtained from an implementation of the Hopfield Neural Network with respective annealing techniques in the context of solving the Max-Cut problem.
+<style>
+  article figcaption {
+    font-size: smaller;
+    text-align: center;
+  }
+</style>
 
-Source of Max-Cut data: [biqbin.eu/MaxCut](http://biqbin.eu/Home/Benchmarks)
+The HNN simulations compared seven baseline and annealing methods with criticality-guided variants on 12 Max-Cut instances with 50–2,000 vertices. Six instances have proven optimal cuts and six use best-known cuts. The critical temperature window was chosen on six calibration instances and evaluated on six held-out instances.
 
-### Baseline
+### The specific-heat peak
 
-| dataset      | optimal (or approx.) solution energy | obtained solution energy | time to solution (s) |
-|:------------ |:------------------------------------:|:------------------------:|:--------------------:|
-| mc_21_199    |                 109                  |           109            |        3.13          |
-| mc_50_156    |                1762                  |          1762            |        3.80          |
-| mc_63_1729   |                 956                  |           956            |        4.62          |
-| mc_100_242   |                 197                  |           197            |        5.00          |
-| mc_101_5006  |                4322                  |          4322            |        4.87          |
-| mc_800_4667  |                3044                  |          2786            |      170.13          |
-<br>
+Multiple mathematical models of criticality (correlation length, avalanche size, etc.) were attempted before settling on the following one, which most consistently gave the closest temperature range that mattered for Max-Cut. The peak of the specific heat of the network, defined as
 
-### Stochastic Annealing
+$$
+C = \frac{\mathrm{Var}_T(\mathrm{cut})}{T^2},
+$$
 
-| dataset      | optimal (or approx.) solution energy | obtained solution energy | time to solution (s) |
-|:------------ |:------------------------------------:|:------------------------:|:--------------------:|
-| mc_21_199    |                 109                  |           109            |        12.89         |
-| mc_50_156    |                1762                  |          1762            |        13.56         |
-| mc_63_1729   |                 956                  |           956            |        13.51         |
-| mc_100_242   |                 197                  |           197            |        15.72         |
-| mc_101_5006  |                4322                  |          4322            |        14.87         |
-| mc_800_4667  |                3044                  |          2786*           |       346.11         |
-<br>
+allows us to numerically find the critical temperature $T_c$, which in turn helps us set an ideal annealing schedule for the network.
 
-### Exponential Annealing
+For the stochastic update rule above with $W=-A$ and $b=0$, the equilibrium probability of a spin state is proportional to $\exp(\mathrm{cut}(x)/T)$. Writing $\kappa_2$ and $\kappa_3$ for the variance and third cumulant of the cut under this distribution gives $C(T)=\kappa_2/T^2$. At the specific-heat peak, $\kappa_3=-2T_c\kappa_2$, or equivalently, $\mathrm{skewness}(\mathrm{cut})\sqrt{C}=-2$.
 
-| dataset      | optimal (or approx.) solution energy | obtained solution energy | time to solution (s) |
-|:------------ |:------------------------------------:|:------------------------:|:--------------------:|
-| mc_21_199    |                 109                  |           109            |         4.25         |
-| mc_50_156    |                1762                  |          1762            |         9.98         |
-| mc_63_1729   |                 956                  |           956            |        10.97         |
-| mc_100_242   |                 197                  |           197            |        13.12         |
-| mc_101_5006  |                4322                  |          4322            |        12.69         |
-| mc_800_4667  |                3044                  |          2881*           |       357.67         |
+<figure style="margin: 1.5rem 0">
+  <a href="/images/hnn-opt/fig7_criticality_math.png"><img src="/images/hnn-opt/fig7_criticality_math.png" alt="Exact enumeration checks the specific-heat peak condition, and measured critical temperatures are compared with Bethe estimates" width="2214" height="980" loading="lazy" style="width: 100%; height: auto" /></a>
+  <figcaption>Figure 1. The cumulant condition at the specific-heat peak and the accuracy of the Bethe approximation across all 12 instances.</figcaption>
+</figure>
 
-\* denotes a higher number of steps applied because of the large dataset.<br>
-For more details on the simulations and results, refer to the [GitHub repository](https://github.com/AsishMandoi/mem-HNNs).
+### Time to reach the reference cut
+
+In the following simulations, the time to solution is given by the estimated sweep budget required to reach the reference cut at least once with 99% probability under independent restarts. A sweep updates every neuron once in random order. The estimate uses the best tested restart length for each method and instance and includes a one-time 400-sweep temperature calibration for the critical methods.
+
+<figure style="margin: 1.5rem 0">
+  <a href="/images/hnn-opt/fig1_time_to_optimum.png"><img src="/images/hnn-opt/fig1_time_to_optimum.png" alt="Probability of reaching the reference cut versus sweep budget for seven original methods and critical SA, across all 12 instances" width="2386" height="1614" loading="lazy" style="width: 100%; height: auto" /></a>
+  <figcaption>Figure 2. Reference-cut hit probability as the sweep budget increases.</figcaption>
+</figure>
+
+Critical simulated annealing (SA) reached the reference on all 12 instances. The original SA reached it on 11. Across the 11 instances where both methods reached the reference, critical SA had a **4.6× geometric-mean speedup**. It was slower on `78/570` and `101/5006`, where the original SA had estimated sweep budgets of 401 and 292, respectively. On the held-out `800/4667` instance, only criticality-guided annealing schedules reached the reference cut within the tested runs.
+
+<div id="hnn-opt-benchmark" style="width: 100%; overflow-x: auto">
+
+| Instance | Reference cut | SA (sweeps) | Critical SA (sweeps) | SA / Critical SA |
+|:---|---:|---:|---:|---:|
+| `50/156` | 1,762 | 6,600 | 1,500 | 4.5× |
+| `78/570` | 324 | 401 | 597 | 0.7× |
+| `90/1586`\* | 4,923 | 22,000 | 2,600 | 8.5× |
+| `100/242` | 197 | 20,000 | 2,400 | 8.3× |
+| `101/5006` | 4,322 | 292 | 674 | 0.4× |
+| `150/544`\* | 416 | 29,000 | 4,800 | 6.1× |
+| `268/923` | 671 (best known) | 714,000 | 141,000 | 5.1× |
+| `800/1600`\* | 564 (best known) | 3,200,000 | 109,000 | 29.9× |
+| `800/4667`\* | 3,044 (best known) | — | 1,100,000 | — |
+| `800/19176 v1` | 11,624 (best known) | 177,000 | 26,000 | 6.9× |
+| `800/19176 v3`\* | 1,998 (best known) | 253,000 | 33,000 | 7.7× |
+| `2000/19990`\* | 13,306 (best known) | 30,000 | 7,000 | 4.3× |
+
+</div>
+
+*\* marks a held-out instance. A dash indicates zero hits in the tested SA runs. Sweep budgets are rounded. The ratios use the underlying estimates. Several large-instance SA or hybrid estimates use the longest run length tested (30,000 sweeps), so their estimated speedups depend on that search limit.*
+
+Critical hybrid annealing also reached 12 of 12 references, up from 11 of 12 for the original hybrid, with a **4.5× geometric-mean speedup** across their 11 common hits. Critical exponential and semi-exponential weight annealing, both with a fixed noise floor, each reached 12 of 12, up from 2 and 3, respectively. The zero-temperature restart baseline reached 1 of 12, exponential smoothing reached 5, and power smoothing reached 3.
+
+<figure style="margin: 1.5rem 0">
+  <a href="/images/hnn-opt/fig2_criticality_pairs.png"><img src="/images/hnn-opt/fig2_criticality_pairs.png" alt="Sweep budgets and 95% bootstrap intervals for four pairs of original and criticality-guided annealing schedules" width="2228" height="1406" loading="lazy" style="width: 100%; height: auto" /></a>
+  <figcaption>Figure 3. Original and criticality-guided schedules for stochastic SA, hybrid annealing, and the two weight-annealing schedules.</figcaption>
+</figure>
+
+### Annealing Window
+
+We estimated the critical temperature $T_c$ from the peak in specific heat during a cooling scan. Across the 12 graphs, that peak was roughly 0.1–0.55 decades above the best tested fixed operating temperature. The critical schedules kept the effective temperature $T_{\mathrm{eff}} = T/g$, where $T$ is the stochastic temperature and $g$ is the weight gain, in the range from $T_c$ down to $T_c/10$. In the 1,000-sweep comparison, the original SA and hybrid schedules spent about 10% and 8% of their updates in that window, respectively.
+
+<figure style="margin: 1.5rem 0">
+  <a href="/images/hnn-opt/fig4_criticality.png"><img src="/images/hnn-opt/fig4_criticality.png" alt="Specific-heat scans, fixed-temperature optimization, criticality markers, and the fraction of updates each schedule spends in the critical window" width="2074" height="1428" loading="lazy" style="width: 100%; height: auto" /></a>
+  <figcaption>Figure 4. The specific-heat peak tracked the temperature range where fixed-temperature runs found the best cuts.</figcaption>
+</figure>
+
+Holding the network at $0.32T_c$ reached 11 of 12 reference cuts. On `2000/19990`, the estimated sweep budget was about 666,000 sweeps at fixed temperature and 7,000 for critical SA. With zero noise, multiplying the weights by a positive gain leaves the sign of each neuron's local field unchanged. With a noise floor of $T_c/10$, increasing the gain from 0.1 to 1 takes the effective temperature through the critical window.
+
+<figure style="margin: 1.5rem 0">
+  <a href="/images/hnn-opt/fig5_trajectory.png"><img src="/images/hnn-opt/fig5_trajectory.png" alt="Effective temperature and best cut over 1,000 sweeps on the 800/19176 v1 graph" width="1586" height="1141" loading="lazy" style="width: 100%; height: auto" /></a>
+  <figcaption>Figure 5. On <code>800/19176 v1</code>, the cut improves as the effective temperature enters the critical window.</figcaption>
+</figure>
+
+### Self-organized criticality
+
+For comparison, the simulation also used avalanches from an Abelian sandpile to choose which spins to flip. Direct sandpile-driven search reached **4 of 12** reference cuts and used 8.9–92× the sweep budget of critical SA on its four hits. Using the avalanches as kicks followed by zero-temperature Hopfield relaxation reached **9 of 12**, while a control that flipped the same number of randomly chosen spins reached **7 of 12**. The avalanche kicks were particularly effective on `268/923`, at about 15,000 sweeps versus 435,000 for random kicks and 141,000 for critical SA. The sweep estimates for these methods exclude the cost of updating the sandpile.
+
+<figure style="margin: 1.5rem 0">
+  <a href="/images/hnn-opt/fig6_tuned_vs_soc.png"><img src="/images/hnn-opt/fig6_tuned_vs_soc.png" alt="Critical SA and three kick-based searches compared by sweep budget, alongside the sandpile avalanche-size distributions" width="2387" height="1011" loading="lazy" style="width: 100%; height: auto" /></a>
+  <figcaption>Figure 6. Time to reach the reference cut and sandpile avalanche-size distributions for the self-organized criticality experiments.</figcaption>
+</figure>
+
+*For more details on original study, simulation code, and full results, check the GitHub repository at [github.com/AsishMandoi/mem-HNNs](https://github.com/AsishMandoi/mem-HNNs).*
+
+*Source of Max-Cut data: [biqbin.eu](http://biqbin.eu/Home/Benchmarks)*
 
 ---
-## Future Scope
+<!-- ## Future Scope
 1. **Using negative diagonal weights in the Hopfield network**
 2.  **Operating HNN near the critical point**
     * Critical point - the edge between order and disorder
@@ -265,9 +326,10 @@ For more details on the simulations and results, refer to the [GitHub repository
     * Critical dynamics are best demonstrated in a simplified system known as the Ising model.
 
 3.  **Neural Networks: Identifying the Dual Nature of learning and solving**
+ -->
 
 > [!IMPORTANT]
-> ### Appendix: Limits of using negative diagonal weights [^3]
+> ### Appendix: Limits of using negative diagonal weights [^7]
 > **Diagonal Weights:** A common misconception in the literature is that zero diagonals of the weight matrix ($W_{ii}=0$) are necessary for the stable states of the continuous model to coincide with those of the original discrete model. This belief has no doubt evolved due to Hopfield's original simplifying assumption that $W_{ii}=0$. In fact, there are no restrictive conditions on the diagonals of W for the continuous model to converge to a minimum of $E_{c}$. If $W_{ii}<0$ however, that minimum may lie in the interior of the hypercube, due to the convexity of the energy function. In this case, annealing techniques are usually employed to drive the solution trace towards the vertices.
 > 
 > Unlike the continuous model however, non-zero diagonal elements of the discrete Hopfield network do not necessarily allow Liapunov descent to local minima of $E_{d}$. This is because the change in energy $E_{d}$ due to a change in output level $v_{i}$ is:
@@ -281,6 +343,8 @@ For more details on the simulations and results, refer to the [GitHub repository
 
 [^1]: J. Schneider et al., "Search-space smoothing for combinatorial optimization problems", Physica A, 243, pp. 77-112, 1997.
 [^2]: L. Andrew, "Ising formulations of many NP problems", Front. Phys., Vol. 2, 2014.
-[^3]: J. Y. Potvin and K. A. Smith, "Artificial Neural Networks for Combinatorial Optimization," in F. Glover, G.A. Kochenberger (eds) Handbook of Metaheuristics in International Series in Operations Research and Management Science, Kluwer Academic Publishers. International Series in Operations Research & Management Science, vol 57. Springer, Boston, MA., 2003, Ch. 15, pp. 429-455, Kluwer Academic Publishers, 2003.
-[^4]: M. R. Mahmoodi et al., "Versatile stochastic dot product circuits based on nonvolatile memories for high performance neurocomputing and neurooptimization", 2019.
-[^5]: Z. Fahimi et al., "Combinatorial Optimization by Weight Annealing in Memristive Hopfield Networks", 2021.
+[^3]: M. R. Mahmoodi et al., "Versatile stochastic dot product circuits based on nonvolatile memories for high performance neurocomputing and neurooptimization", 2019.
+[^4]: Z. Fahimi et al., "Combinatorial Optimization by Weight Annealing in Memristive Hopfield Networks", 2021.
+[^5]: J. M. Beggs and D. Plenz, [Neuronal Avalanches in Neocortical Circuits](https://doi.org/10.1523/JNEUROSCI.23-35-11167.2003), *Journal of Neuroscience*, 23(35), pp. 11167–11177, 2003.
+[^6]: L. J. Fosque et al., [Quasicriticality explains variability of human neural dynamics across life span](https://www.frontiersin.org/journals/computational-neuroscience/articles/10.3389/fncom.2022.1037550/full), *Frontiers in Computational Neuroscience*, 16, 2022.
+[^7]: J. Y. Potvin and K. A. Smith, "Artificial Neural Networks for Combinatorial Optimization," in F. Glover, G.A. Kochenberger (eds) Handbook of Metaheuristics in International Series in Operations Research and Management Science, Kluwer Academic Publishers. International Series in Operations Research & Management Science, vol 57. Springer, Boston, MA., 2003, Ch. 15, pp. 429-455, Kluwer Academic Publishers, 2003.
