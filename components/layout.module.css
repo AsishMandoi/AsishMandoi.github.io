@@ -18,7 +18,7 @@
   margin: auto;
   padding: 2rem;
   width: 100%;
-  max-width: 48rem;
+  max-width: 64rem;
 }
 
 .container.home {
@@ -41,7 +41,7 @@
 .quote {
   padding: 1.5rem 2.5rem;
   margin: 0 auto 2rem;
-  max-width: 48rem;
+  max-width: 64rem;
   text-align: center;
   align-items: center;
 }

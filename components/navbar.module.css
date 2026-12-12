@@ -1,11 +1,11 @@
 .navbar {
   width: 100%;
-  max-width: 48rem;
+  max-width: 64rem;
   margin: auto;
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 1rem 2.25rem;
+  padding: 1rem 2rem;
 }
 
 .navbar ul {
