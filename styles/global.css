@@ -20,6 +20,18 @@ body,
   box-sizing: border-box;
 }
 
+::selection {
+  color: #142f50;
+  background-color: #c9eaff;
+}
+
+@media (forced-colors: active) {
+  ::selection {
+    color: HighlightText;
+    background-color: Highlight;
+  }
+}
+
 a {
   color: #0077ff;
   text-decoration: none;
