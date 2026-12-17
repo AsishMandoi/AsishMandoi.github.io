@@ -1,6 +1,7 @@
 import { GoogleAnalytics } from '@next/third-parties/google'
 import Head from 'next/head'
 import Image from 'next/image'
+import theme from './theme.module.css'
 import Link from 'next/link'
 import styles from './layout.module.css'
 import utilStyles from '../styles/utils.module.css'
@@ -34,6 +35,35 @@ const quoteMap = {
   // }
 };
 
+function ProfileImage({ home }) {
+  const size = home ? 216 : 108
+
+  return (
+    <>
+      <Image
+        priority
+        src="/images/profile.webp"
+        {...(home ? {
+          quality: 100,
+          placeholder: 'blur',
+          blurDataURL: 'eNFYDS={tR%Ms:~p-o%2%Lxtnj%LxuxZxuELoz-oRjkCn~WBR*R+Rj',
+        } : {})}
+        className={`${utilStyles.roundedSquare} ${theme.profileLight}`}
+        width={size}
+        height={size}
+        alt={name}
+      />
+      <Image
+        src="/images/profile-night.webp"
+        className={`${utilStyles.roundedSquare} ${theme.profileNight}`}
+        width={size}
+        height={size}
+        alt={name}
+      />
+    </>
+  )
+}
+
 export default function Layout({ children, home, page, isPost }) {
   return (
     <div className={`${styles.page} ${isPost ? styles.post : ''}`}>
@@ -51,31 +81,13 @@ export default function Layout({ children, home, page, isPost }) {
         <header className={styles.header}>
           {home ? (
             <>
-              <Image
-                priority
-                src="/images/profile.webp"
-                quality={100}
-                placeholder='blur'
-                blurDataURL='eNFYDS={tR%Ms:~p-o%2%Lxtnj%LxuxZxuELoz-oRjkCn~WBR*R+Rj'
-                className={utilStyles.roundedSquare}
-                height={2126}
-                width={2126}
-                alt={name}
-                style={{ width: '216px', height: '216px' }}
-              />
+              <ProfileImage home />
               <h1 className={utilStyles.heading2Xl}>{name}</h1>
             </>
           ) : (
             <>
               <Link href="/" className={utilStyles.imageBg}>
-                <Image
-                  priority
-                  src="/images/profile.webp"
-                  className={utilStyles.roundedSquare}
-                  height={108}
-                  width={108}
-                  alt={name}
-                />
+                <ProfileImage />
               </Link>
               {/* <Link href="/" className={utilStyles.colorInherit}>
                 <h2 className={utilStyles.headingLrg}>{name}</h2>

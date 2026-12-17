@@ -1,0 +1,52 @@
+.toggle {
+  position: fixed;
+  right: max(0.65rem, env(safe-area-inset-right));
+  bottom: max(0.65rem, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 1px solid var(--night-border, #cbd4df);
+  border-radius: 50%;
+  background: var(--night-surface, #f4f8fc);
+  color: var(--night-text, #254d92);
+  font: 1.45rem/1 system-ui, sans-serif;
+}
+
+.toggle:hover {
+  background: var(--night-hover, #e8effb);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.toggleLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sun,
+:global([data-theme='night']) .moon {
+  display: none;
+}
+
+:global([data-theme='night']) .sun {
+  display: block;
+}
+
+.profileNight,
+:global([data-theme='night']) .profileLight {
+  display: none;
+}
+
+:global([data-theme='night']) .profileNight {
+  display: revert;
+}

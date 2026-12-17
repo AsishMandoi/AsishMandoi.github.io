@@ -82,7 +82,7 @@
 }
 
 .lightText {
-  color: #666;
+  color: var(--muted-text, #666);
 }
 
 .mdMeta {
@@ -119,7 +119,7 @@
   position: absolute;
   top: 5px;
   right: 10px;
-  color: red;
+  color: var(--required-mark, red);
 }
 
 .sendStatus {

@@ -169,3 +169,105 @@ td {
 th {
   background: #f8f8f8;
 }
+
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --night-bg: #090910;
+  --night-text: #e1fcff;
+  --night-glow-near: #50d9f478;
+  --night-glow-far: #29a4cb45;
+  --night-surface: #14141f;
+  --night-highlight: #242638;
+  --night-hover: #202736;
+  --night-border: #373849;
+  --muted-text: var(--night-text);
+  --quote-mark: var(--night-text);
+  --required-mark: var(--night-text);
+  background: var(--night-bg);
+  color: var(--night-text);
+}
+
+[data-theme='night'] body {
+  background-color: var(--night-bg);
+  background-image:
+    radial-gradient(ellipse at 34% 0, #24162b 0, transparent 34rem),
+    radial-gradient(ellipse at 75% 0, #101e2c 0, transparent 38rem);
+  color: var(--night-text);
+}
+
+[data-theme='night'] :is(#fonts, h1, h2, h3, h4, h5, h6, button, input, textarea),
+[data-theme='night'] a:hover {
+  text-shadow: 0 0 0.28em var(--night-glow-near), 0 0 0.8em var(--night-glow-far);
+}
+
+[data-theme='night'] :is(nav, footer, .markdown-alert) svg {
+  filter: drop-shadow(0 0 0.18rem var(--night-glow-near)) drop-shadow(0 0 0.45rem var(--night-glow-far));
+}
+
+[data-theme='night'] code#flashy {
+  text-shadow: 0 0 0.28em #50d9f4fd, 0 0 0.8em #29a4cb92;
+}
+
+[data-theme='night'] a {
+  color: var(--night-text);
+}
+
+[data-theme='night'] #contact :is(input, textarea)::placeholder {
+  color: #81899f;
+  opacity: 1;
+  text-shadow: none;
+}
+
+[data-theme='night'] a:hover {
+  --night-glow-near: #ffd9f078;
+  --night-glow-far: #ffd9f045;
+  background-color: var(--night-hover);
+  color: #ffd9f0;
+}
+
+[data-theme='night'] :focus-visible {
+  outline-color: var(--night-text);
+}
+
+[data-theme='night'] :is(pre, code, input, textarea, th, footer) {
+  background-color: var(--night-surface);
+  border-color: var(--night-border);
+  color: var(--night-text);
+}
+
+[data-theme='night'] :is(td, hr) {
+  border-color: var(--night-border);
+}
+
+[data-theme='night'] :is(pre, code),
+[data-theme='night'] .markdown-alert.markdown-alert-note {
+  background-color: var(--night-highlight);
+}
+
+[data-theme='night'] pre code {
+  background: transparent;
+}
+
+[data-theme='night'] button:not([id='theme-toggle']) {
+  background: var(--night-hover);
+  color: var(--night-text);
+}
+
+[data-theme='night'] button:not([id='theme-toggle']):hover {
+  background: #303a4e;
+}
+
+[data-theme='night'] .markdown-alert {
+  background-color: var(--night-surface);
+  --fgColor-accent: var(--night-text);
+  --fgColor-done: var(--night-text);
+  --fgColor-success: var(--night-text);
+  --fgColor-attention: var(--night-text);
+  --fgColor-danger: var(--night-text);
+}
+
+@media (forced-colors: active) {
+  [data-theme='night'] :is(nav, footer, .markdown-alert) svg {
+    filter: none;
+  }
+}
