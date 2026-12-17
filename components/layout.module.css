@@ -4,6 +4,8 @@
   min-height: 100vh;
   min-width: 350px;
   width: auto;
+  background-image: var(--night-glows, none);
+  background-repeat: no-repeat;
 }
 
 .page.post {

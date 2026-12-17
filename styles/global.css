@@ -183,15 +183,14 @@ th {
   --muted-text: var(--night-text);
   --quote-mark: var(--night-text);
   --required-mark: var(--night-text);
+  --night-glows:
+    radial-gradient(circle 24rem at calc(50% - 15rem) 0, #24162b, transparent),
+    radial-gradient(circle 24rem at calc(50% + 15rem) 0, #101e2c, transparent);
   background: var(--night-bg);
   color: var(--night-text);
 }
 
 [data-theme='night'] body {
-  background-color: var(--night-bg);
-  background-image:
-    radial-gradient(ellipse at 34% 0, #24162b 0, transparent 34rem),
-    radial-gradient(ellipse at 75% 0, #101e2c 0, transparent 38rem);
   color: var(--night-text);
 }
 
